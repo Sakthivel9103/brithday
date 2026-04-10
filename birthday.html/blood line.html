@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Happy Birthday ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:'Pacifico',cursive;
+background:#000000;
+color:white;
+overflow:hidden;
+}
+
+/* CENTER */
+.container{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+text-align:center;
+width:90%;
+}
+
+/* SLIDES */
+.slide{display:none;}
+.active{display:block;}
+
+/* TEXT */
+h1{
+font-size:60px;
+text-shadow:0 0 20px gold;
+}
+
+h2{
+font-size:35px;
+text-shadow:0 0 10px gold;
+}
+
+/* TIMER */
+#timer{
+font-size:40px;
+margin-top:20px;
+opacity:0;
+animation:fadeIn 2s forwards;
+}
+
+/* BUTTON */
+button{
+padding:15px 30px;
+font-size:20px;
+border:none;
+border-radius:20px;
+background:#ff4da6;
+color:white;
+cursor:pointer;
+margin-top:20px;
+}
+
+/* VIDEO */
+video{
+width:80%;
+border-radius:20px;
+display:none;
+}
+
+/* CANVAS */
+canvas{
+position:fixed;
+top:0;
+left:0;
+pointer-events:none;
+}
+
+/* FADE */
+@keyframes fadeIn{
+to{opacity:1;}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- INTRO -->
+<div class="container" id="intro">
+<h1 id="title"></h1>
+<button onclick="startApp()">Start 💖</button>
+</div>
+
+<canvas id="fireworks"></canvas>
+
+<audio id="boom">
+<source src="crakers.mp3">
+</audio>
+
+<div class="container">
+
+<div class="slide" id="slide1">
+<h1 id="title2"></h1>
+<button onclick="nextSlide(2)">Start Surprise 💖</button>
+</div>
+
+<div class="slide" id="slide2">
+<h2 id="message"></h2>
+<button onclick="nextSlide(3)">Next ❤️</button>
+</div>
+
+<div class="slide" id="slide3">
+<div id="timer"></div>
+<button onclick="nextSlide(4)">Next ❤️</button>
+</div>
+
+<div class="slide" id="slide4">
+<h2>🎥 Unn Birthday Video va pakkalama? ❤️</h2>
+<button onclick="playVideo()">Play Video 🎬</button>
+<br><br>
+<video id="video" controls>
+<source src="kathu.mp4">
+</video>
+</div>
+
+</div>
+
+<script>
+
+/* 🎂 TITLE TYPING */
+var titleText = "🎂 Happy Birthday My Blood ❤️";
+var t = 0;
+
+function typeTitle(id){
+if(t < titleText.length){
+document.getElementById(id).innerHTML += titleText.charAt(t);
+t++;
+setTimeout(()=>typeTitle(id),80);
+}
+}
+
+/* 💬 MESSAGE TYPING */
+var msgText = "Nee itha world ku vanthu ivvalvu nalla aguthu ❤️";
+var m = 0;
+
+function typeMessage(){
+if(m < msgText.length){
+document.getElementById("message").innerHTML += msgText.charAt(m);
+m++;
+setTimeout(typeMessage,50);
+}
+}
+
+/* START */
+function startApp(){
+document.getElementById("intro").style.display="none"
+document.getElementById("slide1").classList.add("active")
+
+t=0;
+document.getElementById("title2").innerHTML="";
+typeTitle("title2");
+}
+
+/* SLIDE */
+function nextSlide(n){
+document.querySelectorAll(".slide").forEach(s=>s.classList.remove("active"))
+document.getElementById("slide"+n).classList.add("active")
+
+if(n==2){
+document.getElementById("message").innerHTML="";
+m=0;
+typeMessage();
+}
+}
+
+/* TIMER */
+var birthDate=new Date("2004-08-14")
+
+setInterval(()=>{
+var now=new Date()
+var diff=now-birthDate
+var sec=Math.floor(diff/1000)
+
+var y=Math.floor(sec/(365*24*3600))
+sec%=365*24*3600
+var d=Math.floor(sec/(24*3600))
+sec%=24*3600
+var h=Math.floor(sec/3600)
+sec%=3600
+var m2=Math.floor(sec/60)
+sec%=60
+
+document.getElementById("timer").innerHTML=
+"⏳ "+y+" Years "+d+" Days "+h+" Hours "+m2+" Minutes "+sec+" Seconds ❤️"
+
+},1000)
+
+/* VIDEO */
+var fireSound=true
+
+function playVideo(){
+let v=document.getElementById("video")
+v.style.display="block"
+v.play()
+fireSound=false
+}
+
+/* FIREWORK */
+var canvas=document.getElementById("fireworks")
+var ctx=canvas.getContext("2d")
+
+canvas.width=window.innerWidth
+canvas.height=window.innerHeight
+
+var rockets=[]
+var particles=[]
+
+function launch(){
+rockets.push({
+x:Math.random()*canvas.width,
+y:canvas.height,
+targetY:Math.random()*canvas.height/2,
+speed:5
+})
+}
+
+function explode(x,y){
+
+for(let i=0;i<70;i++){
+particles.push({
+x,y,
+vx:(Math.random()-0.5)*6,
+vy:(Math.random()-0.5)*6,
+life:80,
+size:Math.random()*3+1,
+color:"gold",
+alpha:1
+})
+}
+
+if(fireSound){
+document.getElementById("boom").play()
+}
+
+}
+
+function animate(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+/* rockets */
+rockets.forEach((r,i)=>{
+ctx.beginPath()
+ctx.arc(r.x,r.y,3,0,Math.PI*2)
+ctx.fillStyle="white"
+ctx.fill()
+
+r.y-=r.speed
+
+if(r.y<=r.targetY){
+explode(r.x,r.y)
+rockets.splice(i,1)
+}
+})
+
+/* particles */
+particles.forEach((p,i)=>{
+
+ctx.globalAlpha=p.alpha
+
+let g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.size*5)
+g.addColorStop(0,"white")
+g.addColorStop(1,p.color)
+
+ctx.fillStyle=g
+
+ctx.beginPath()
+ctx.arc(p.x,p.y,p.size,0,Math.PI*2)
+ctx.fill()
+
+p.x+=p.vx
+p.y+=p.vy
+p.vy+=0.03
+
+p.alpha-=0.02
+p.life--
+
+if(p.life<=0){
+particles.splice(i,1)
+}
+
+})
+
+ctx.globalAlpha=1
+
+requestAnimationFrame(animate)
+}
+
+setInterval(launch,1200)
+animate()
+
+/* INTRO TITLE */
+typeTitle("title");
+
+</script>
+
+</body>
+</html>
